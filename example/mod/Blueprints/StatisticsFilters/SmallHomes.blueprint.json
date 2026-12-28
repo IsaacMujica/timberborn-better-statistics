@@ -1,0 +1,16 @@
+{
+  "StatisticsFilterSpec": {
+    "Id": "Example.Homes",
+    "TextLocKey": "BetterStatisticsExample.Homes",
+    "TooltipLocKey": "BetterStatisticsExample.HomesTip",
+    "Order": 50,
+    "Tabs": [
+      "BatchControl.Housing"
+    ],
+    "Buildings": [
+      "MiniLodge.Folktails",
+      "Lodge.Folktails",
+      "Rowhouse.IronTeeth"
+    ]
+  }
+}

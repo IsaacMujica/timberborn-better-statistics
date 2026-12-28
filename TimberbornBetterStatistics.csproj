@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Game and Harmony DLLs are referenced in place (Private=false); nothing from the game is copied into the package. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>0.3.1.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <PathMap>$(MSBuildProjectDirectory)=/src</PathMap>
+    <RootNamespace>TimberbornBetterStatistics</RootNamespace>
+    <AssemblyName>TimberbornBetterStatistics</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <GameReference Include="Bindito.Core;UnityEngine.CoreModule;UnityEngine.UIElementsModule;UnityEngine.TextRenderingModule;System.Collections.Immutable;Timberborn.ModManagerScene;Timberborn.SingletonSystem;Timberborn.BatchControl;Timberborn.CameraSystem;Timberborn.BlueprintSystem;Timberborn.BaseComponentSystem;Timberborn.EntitySystem;Timberborn.EntityNaming;Timberborn.TemplateSystem;Timberborn.CoreUI;Timberborn.Localization;Timberborn.AssetSystem;Timberborn.TooltipSystem;Timberborn.GameDistricts;Timberborn.Common;Timberborn.Buildings;Timberborn.Characters;Timberborn.StatusSystem;Timberborn.WorkSystem;Timberborn.Workshops;Timberborn.Goods;Timberborn.GoodsSampling;Timberborn.LocalizationSerialization;Timberborn.DropdownSystem;Timberborn.TickSystem" />
+    <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(TimberbornHarmonyDirectory)/0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>

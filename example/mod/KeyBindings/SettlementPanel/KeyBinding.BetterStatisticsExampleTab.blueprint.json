@@ -1,0 +1,10 @@
+{
+  "KeyBindingSpec": {
+    "Id": "BetterStatisticsExampleTab",
+    "GroupId": "SettlementPanel",
+    "LocKey": "KeyBinding.BetterStatisticsExampleTab",
+    "Order": 93,
+    "AllowOtherModifiers": false,
+    "DevModeOnly": false
+  }
+}

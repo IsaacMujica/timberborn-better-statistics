@@ -1,0 +1,66 @@
+ID,Text,Comment
+BetterStatistics.SettingsTip,"Window settings: tabs, colors, filters",Tooltip of the gear
+BetterStatistics.SideTip,Move the window to the other side,Tooltip of the double arrow
+BetterStatistics.Search,"Name, district, problem",Hint in the search field
+BetterStatistics.Sort,Sort,Label before the sort list
+BetterStatistics.SortGame,as the game,Sort list: the game's own order
+BetterStatistics.SortName,name,Sort list
+BetterStatistics.DirectionTip,Reverse the order,Tooltip of the direction button
+BetterStatistics.Ascending,low to high,Direction button
+BetterStatistics.Descending,high to low,Direction button
+BetterStatistics.On,on,State of a switch
+BetterStatistics.Off,off,State of a switch
+BetterStatistics.Default,Default,Button: the game's own color
+BetterStatistics.Tabs,Tabs shown,Title of the tab list in the settings
+BetterStatistics.TabHideTip,Click to hide this tab. Its hotkey still opens it.,Tooltip
+BetterStatistics.TabShowTip,Click to show this tab again,Tooltip
+BetterStatistics.ScrollTabs,One scrolling row,Setting
+BetterStatistics.ScrollTabsTip,"Off: the tabs wrap into rows, all visible at once. On: one row with arrows; the mouse wheel moves it.",Setting tooltip
+BetterStatistics.MirrorCamera,Camera follows the side,Setting
+BetterStatistics.MirrorCameraTip,"With the window on the right, the view moves to the left so the town stays in sight.",Setting tooltip
+BetterStatistics.FilterSection,Filter section,Setting
+BetterStatistics.FilterSectionTip,"Search, filters and sorting above the lists.",Setting tooltip
+BetterStatistics.BackgroundColor,Background,Setting
+BetterStatistics.BackgroundColorTip,Behind the tabs and the lists.,Setting tooltip
+BetterStatistics.TitleColor,Title row,Setting
+BetterStatistics.TitleColorTip,Behind the title and the district list.,Setting tooltip
+BetterStatistics.BorderColor,Border,Setting
+BetterStatistics.BorderColorTip,The edges of the window. Default brings back the game's wooden border.,Setting tooltip
+BetterStatistics.ColorBarTip,Click or drag to pick a color,Tooltip of the color bar
+BetterStatistics.ColorCodeTip,Color code RRGGBB; Enter applies it,Tooltip of the color code
+BetterStatistics.TransparencyTip,Transparency,Tooltip of - and +
+BetterStatistics.FilterSet,{0} filters,Setting: another mod's filter bar; {0} is its name
+BetterStatistics.FilterSetTip,"On: the filters and sorting of {0}. Off: the search and sorting of Better Statistics take their place.",Setting tooltip
+BetterStatistics.SearchName,Name,Hint in the search field of the two graph tabs
+BetterStatistics.SortProblems,problems,Sort list
+BetterStatistics.SortAge,age,Sort list
+BetterStatistics.SortWorkers,workers,Sort list
+BetterStatistics.SortFreePlaces,free places,Sort list
+BetterStatistics.SortWorkerPlaces,worker places,Sort list
+BetterStatistics.SortProductivity,productivity,Sort list
+BetterStatistics.SortDistrict,district,Sort list
+BetterStatistics.SortDistance,distance to center,Sort list: road distance to the district center
+BetterStatistics.FilterProblems,Problems,Filter button
+BetterStatistics.FilterProblemsTip,Shows a problem icon in the game.,Tooltip
+BetterStatistics.FilterPaused,Paused,Filter button
+BetterStatistics.FilterPausedTip,Buildings you paused.,Tooltip
+BetterStatistics.FilterMissingWorkers,Missing workers,Filter button
+BetterStatistics.FilterMissingWorkersTip,Workplaces with fewer workers than you asked for.,Tooltip
+BetterStatistics.FilterEmployed,Employed,Filter button
+BetterStatistics.FilterEmployedTip,Beavers and bots with a workplace.,Tooltip
+BetterStatistics.FilterUnemployed,Unemployed,Filter button
+BetterStatistics.FilterUnemployedTip,Those who can work but have no workplace.,Tooltip
+BetterStatistics.FilterTip,"Click: only these. Again: hide these. Again: off.",Tooltip of every filter button
+BetterStatistics.FilterOnly,Only: {0},Filter button; {0} is the name of the filter
+BetterStatistics.FilterHide,Hide: {0},Filter button; {0} is the name of the filter
+BetterStatistics.Group,Group,Label before the group list
+BetterStatistics.AllGroups,all,Group list
+BetterStatistics.HideIdle,Hide idle,Button on the goods tab
+BetterStatistics.HideIdleTip,"Hides goods with no stock, production or use on the last day.",Tooltip
+BetterStatistics.Clear,Clear,Button
+BetterStatistics.ClearTip,Turns off the search and every filter,Tooltip
+BetterStatistics.Count,{0} of {1},Rows shown of all rows
+BetterStatistics.FoldAll,Fold all,Button
+BetterStatistics.UnfoldAll,Unfold all,Button
+BetterStatistics.FoldGroups,Fold groups,Setting
+BetterStatistics.FoldGroupsTip,"A + or - button on each group shows or hides its rows. Where TImprove 4 UI shows its own buttons, those are used.",Setting tooltip

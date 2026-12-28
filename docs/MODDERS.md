@@ -1,0 +1,110 @@
+# Better Statistics for modders
+
+The Manage settlement window has several places where a mod can add something. Better Statistics gives you a call for each one the game doesn't already open up.
+
+| Section | What you add | How |
+|---|---|---|
+| Tab | A whole tab | The game's own way: a `BatchControlModule`. Better Statistics makes sure two mods can pick the same number |
+| Filter section, button | Button that lists only some rows, or hides them | `AddFilter`, or a blueprint file without code |
+| Filter section, own control | A slider, a dropdown, anything | `AddFilterItem` |
+| Filter section, whole bar | Your own search, filters and sorting in place of the built-in ones, with a switch for the player | `AddFilterSet` |
+| Sorting | One more choice in the sort list | `AddSorter` |
+| Row details | An element at the end of each building's or beaver's row | `AddRowDetail` |
+| Top bar | A button next to settings, switch side and close | `AddTopButton` |
+| Title row | Anything, left of the district list | `AddTitleItem` |
+| Above the list | A full-width panel | `AddAboveList` |
+| Below the list | A full-width panel | `AddBelowList` |
+| Look | Your own panel in the player's colors, on the right side | `BackgroundColor`, `TitleColor`, `BorderColor`, `IsOnRight`, `ColorsChanged`, `SideChanged` |
+
+## Three ways to connect
+
+**1. A blueprint file, no code.** A filter for your buildings, for example `Blueprints/StatisticsFilters/MyPumps.blueprint.json`:
+
+```json
+{
+  "StatisticsFilterSpec": {
+    "Id": "MyMod.Pumps",
+    "TextLocKey": "MyMod.PumpsFilter",
+    "TooltipLocKey": "MyMod.PumpsFilterTip",
+    "Order": 100,
+    "Tabs": [ "BatchControl.Workplaces" ],
+    "Buildings": [ "MyPump.Folktails", "MyPump.IronTeeth" ]
+  }
+}
+```
+
+List the buildings of both factions; names that aren't in the game being played are never found. Leave `Tabs` empty to show the filter on every tab that lists one of the buildings. Only ship this file as an optional blueprint (`.optional.blueprint.json`) if your mod must also run without Better Statistics.
+
+**2. The link file, no dependency.** Copy `link/BetterStatisticsLink.cs` into your mod and change its namespace. Every call does nothing when the player doesn't have Better Statistics.
+
+**3. A direct reference.** Reference `TimberbornBetterStatistics.dll` (`Private=false`), list `LocalAI.TimberbornBetterStatistics` in `RequiredMods`, and call `TimberbornBetterStatistics.Statistics`. The calls have the same names.
+
+## A whole filter bar
+
+`AddFilterSet(id, name, tabs, create, turn)` is for a mod that already has its own search, filters and sorting. Its bar shows in the filter section of its tabs, and the built-in search and sorting step aside. The player gets a switch "<name> filters" in the window's settings, on by default. `turn(false)` must stop your filtering and sorting at once and leave every row as the game shows it; the built-in search and sorting then come back. Show your bar in its old place only while `IsReady` is false.
+
+## Example
+
+```csharp
+public sealed class MyStatistics : ILoadableSingleton   // bound in the Game context
+{
+    public void Load()
+    {
+        BetterStatisticsLink.AddFilter("MyMod.Paused", "Paused", "Only paused buildings",
+            entity => entity.GetComponent<PausableBuilding>()?.Paused == true);
+
+        BetterStatisticsLink.AddSorter("MyMod.Workers", "workers",
+            entity => entity.GetComponent<Workplace>()?.NumberOfAssignedWorkers,
+            tab => tab == "BatchControl.Workplaces");
+    }
+}
+```
+
+`example/` is a complete sample mod with one entry in every section.
+
+## Rules
+
+- Call from `Load()` of a game-context singleton, on the main thread. Those entries are removed when the player leaves the game. Entries added before a game is loaded stay.
+- `id` is yours and unique, for example `MyMod.Pumps`. Adding the same id again replaces the entry; `Remove(id)` takes it away.
+- `tabs` receives the key of the open tab and says if your entry shows there. No `tabs` means every tab; a filter button then shows only where the rows are buildings or beavers.
+- `order`: low numbers come first.
+- Your element is created once per game and kept, so keep a reference and change it instead of building it again. Row details are the exception: one element for each row that is seen.
+- A filter button has three states: the first click lists only what `keep` accepts, the second hides it, the third turns the filter off.
+- Active filters add up: a row must pass all of them. While any filter or sorting is on, `keep` and `key` run once a second for each row, so keep them light.
+- After your own control changes, call `Refresh()`.
+- When your code throws, only that entry is switched off until the next load. Its id and the error are in Player.log.
+- Take your `ColorsChanged` and `SideChanged` listeners off again in `Unload()`.
+
+## Tab keys
+
+| Tab | Key |
+|---|---|
+| Population | `BatchControl.Population` |
+| Housing | `BatchControl.Housing` |
+| Workplaces | `BatchControl.Workplaces` |
+| Storage | `BatchControl.Storage` |
+| Power | `BatchControl.Mechanical` |
+| Wellbeing | `Wellbeing.DisplayName` |
+| Migration | `BatchControl.Migration` |
+| Distribution | `BatchControl.Distribution` |
+| Goods statistics | `BatchControl.GoodStatistics` |
+| Population statistics | `BatchControl.PopulationStatistics` |
+
+A mod's tab uses its own `TabNameLocKey`. With direct reference these are constants in `StatisticsTabs`.
+
+## What is already there
+
+Don't add these again; they show on every tab, also yours, that lists something they apply to:
+
+- Filters: problems, paused, missing workers, employed, unemployed, and one group.
+- Sorting: name, problems, age, workers, free places, worker places, productivity, district, road distance.
+- Search in name, district and visible problems. A button to fold each group.
+
+`FiltersOn` is true while these are in use. If your mod has filters of its own for the game's tabs, let them rest while it is true.
+
+## Known limits
+
+- With a Settlement Stats version from before `AddFilterSet`, its own search, filters and sorting stay in charge of the tabs it covers, so the built-in ones are not shown there. Other mods' filters are.
+- On the two graph tabs the filter section works on goods and graphs, not on rows, so `keep` and `key` are not used there.
+- Where TImprove 4 UI shows its own fold buttons, the built-in ones stay away. When Settlement Stats hides those (its setting "Collapse buttons"), the built-in ones show.
+- The game hides the title row on some tabs, and title items with it.

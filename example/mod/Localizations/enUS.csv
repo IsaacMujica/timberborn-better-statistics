@@ -1,0 +1,5 @@
+ID,Text,Comment
+BetterStatisticsExample.Tab,Example tab,Name of the twelve empty tabs
+BetterStatisticsExample.Homes,Small homes,Blueprint filter
+BetterStatisticsExample.HomesTip,Example filter from a blueprint file,Tooltip of the blueprint filter
+KeyBinding.BetterStatisticsExampleTab,Example tab,Key binding name

@@ -1,0 +1,66 @@
+ID,Text,Comment
+BetterStatistics.SettingsTip,"Ajustes de la ventana: pestañas, colores, filtros",Tooltip of the gear
+BetterStatistics.SideTip,Mover la ventana al otro lado,Tooltip of the double arrow
+BetterStatistics.Search,"Nombre, distrito, problema",Hint in the search field
+BetterStatistics.Sort,Orden,Label before the sort list
+BetterStatistics.SortGame,como el juego,Sort list: the game's own order
+BetterStatistics.SortName,nombre,Sort list
+BetterStatistics.DirectionTip,Invertir el orden,Tooltip of the direction button
+BetterStatistics.Ascending,de menor a mayor,Direction button
+BetterStatistics.Descending,de mayor a menor,Direction button
+BetterStatistics.On,sí,State of a switch
+BetterStatistics.Off,no,State of a switch
+BetterStatistics.Default,Original,Button: the game's own color
+BetterStatistics.Tabs,Pestañas visibles,Title of the tab list in the settings
+BetterStatistics.TabHideTip,Haz clic para ocultar esta pestaña. Su atajo sigue abriéndola.,Tooltip
+BetterStatistics.TabShowTip,Haz clic para mostrar esta pestaña otra vez,Tooltip
+BetterStatistics.ScrollTabs,Una fila deslizable,Setting
+BetterStatistics.ScrollTabsTip,"No: las pestañas se reparten en filas, todas a la vista. Sí: una sola fila con flechas; también se mueve con la rueda del ratón.",Setting tooltip
+BetterStatistics.MirrorCamera,La cámara sigue el lado,Setting
+BetterStatistics.MirrorCameraTip,"Con la ventana a la derecha, la vista se mueve a la izquierda para que la aldea siga visible.",Setting tooltip
+BetterStatistics.FilterSection,Sección de filtros,Setting
+BetterStatistics.FilterSectionTip,"Búsqueda, filtros y orden encima de las listas.",Setting tooltip
+BetterStatistics.BackgroundColor,Fondo,Setting
+BetterStatistics.BackgroundColorTip,Detrás de las pestañas y las listas.,Setting tooltip
+BetterStatistics.TitleColor,Fila del título,Setting
+BetterStatistics.TitleColorTip,Detrás del título y la lista de distritos.,Setting tooltip
+BetterStatistics.BorderColor,Borde,Setting
+BetterStatistics.BorderColorTip,Los bordes de la ventana. Original recupera el borde de madera del juego.,Setting tooltip
+BetterStatistics.ColorBarTip,Haz clic o arrastra para elegir un color,Tooltip of the color bar
+BetterStatistics.ColorCodeTip,Código de color RRGGBB; Intro lo aplica,Tooltip of the color code
+BetterStatistics.TransparencyTip,Transparencia,Tooltip of - and +
+BetterStatistics.FilterSet,Filtros de {0},Setting: another mod's filter bar; {0} is its name
+BetterStatistics.FilterSetTip,"Sí: los filtros y el orden de {0}. No: la búsqueda y el orden de Better Statistics ocupan su lugar.",Setting tooltip
+BetterStatistics.SearchName,Nombre,Hint in the search field of the two graph tabs
+BetterStatistics.SortProblems,problemas,Sort list
+BetterStatistics.SortAge,edad,Sort list
+BetterStatistics.SortWorkers,trabajadores,Sort list
+BetterStatistics.SortFreePlaces,puestos libres,Sort list
+BetterStatistics.SortWorkerPlaces,puestos en total,Sort list
+BetterStatistics.SortProductivity,productividad,Sort list
+BetterStatistics.SortDistrict,distrito,Sort list
+BetterStatistics.SortDistance,distancia al centro,Sort list: road distance to the district center
+BetterStatistics.FilterProblems,Problemas,Filter button
+BetterStatistics.FilterProblemsTip,Muestra un icono de problema en el juego.,Tooltip
+BetterStatistics.FilterPaused,En pausa,Filter button
+BetterStatistics.FilterPausedTip,Edificios que pausaste.,Tooltip
+BetterStatistics.FilterMissingWorkers,Faltan trabajadores,Filter button
+BetterStatistics.FilterMissingWorkersTip,Lugares de trabajo con menos trabajadores de los que pediste.,Tooltip
+BetterStatistics.FilterEmployed,Con trabajo,Filter button
+BetterStatistics.FilterEmployedTip,Castores y bots con un lugar de trabajo.,Tooltip
+BetterStatistics.FilterUnemployed,Sin trabajo,Filter button
+BetterStatistics.FilterUnemployedTip,Quienes pueden trabajar y no tienen lugar de trabajo.,Tooltip
+BetterStatistics.FilterTip,"Clic: solo estos. Otro: ocultarlos. Otro: apagar.",Tooltip of every filter button
+BetterStatistics.FilterOnly,Solo: {0},Filter button; {0} is the name of the filter
+BetterStatistics.FilterHide,Ocultar: {0},Filter button; {0} is the name of the filter
+BetterStatistics.Group,Grupo,Label before the group list
+BetterStatistics.AllGroups,todos,Group list
+BetterStatistics.HideIdle,Ocultar inactivos,Button on the goods tab
+BetterStatistics.HideIdleTip,"Oculta los bienes sin existencias, producción ni consumo en el último día.",Tooltip
+BetterStatistics.Clear,Limpiar,Button
+BetterStatistics.ClearTip,Apaga la búsqueda y todos los filtros,Tooltip
+BetterStatistics.Count,{0} de {1},Rows shown of all rows
+BetterStatistics.FoldAll,Plegar todo,Button
+BetterStatistics.UnfoldAll,Desplegar todo,Button
+BetterStatistics.FoldGroups,Plegar grupos,Setting
+BetterStatistics.FoldGroupsTip,"Un botón + o - en cada grupo muestra u oculta sus filas. Donde TImprove 4 UI muestra sus botones, se usan esos.",Setting tooltip

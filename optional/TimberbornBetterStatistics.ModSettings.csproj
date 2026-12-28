@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Optional Mod Settings page. Shipped as a .bin so the game's mod loader never scans it; loaded by
+       OptionalModSettings only when Mod Settings is installed. Nothing is copied into the package. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <Version>0.3.1.0</Version>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <LangVersion>latest</LangVersion>
+    <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))=/src</PathMap>
+    <AssemblyName>TimberbornBetterStatistics.ModSettings</AssemblyName>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <GameReference Include="Bindito.Core;Timberborn.Modding;Timberborn.SettingsSystem;UnityEngine.CoreModule" />
+    <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
+    <Reference Include="ModSettings.Core;ModSettings.Common" HintPath="$(ModSettingsDirectory)/%(Identity).dll" Private="false" />
+    <Reference Include="TimberbornBetterStatistics" HintPath="$(BetterStatisticsAssembly)" Private="false" />
+  </ItemGroup>
+</Project>

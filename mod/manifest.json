@@ -1,0 +1,14 @@
+{
+  "Name": "Better Statistics",
+  "Version": "0.3.1.0",
+  "Id": "LocalAI.TimberbornBetterStatistics",
+  "MinimumGameVersion": "1.1.2.9",
+  "Description": "A better Manage settlement window: tabs in rows (or one scrolling row), settings, switch side and close always side by side, a filter section with search, your own colors, and hidden tabs. Other mods can add filters, sorting, buttons and panels.",
+  "RequiredMods": [
+    {
+      "Id": "Harmony",
+      "MinimumVersion": "2.4.1"
+    }
+  ],
+  "OptionalMods": []
+}
