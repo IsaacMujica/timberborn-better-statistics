@@ -22,7 +22,7 @@ namespace TimberbornBetterStatistics
     // A blueprint file in your mod, for example Blueprints/StatisticsFilters/MyPumps.blueprint.json:
     //    { "StatisticsFilterSpec": { "Id": "MyMod.Pumps", "TextLocKey": "MyMod.PumpsFilter", "TooltipLocKey": "MyMod.PumpsTip",
     //      "Order": 100, "Tabs": [ "BatchControl.Workplaces" ], "Buildings": [ "MyPump.Folktails", "MyPump.IronTeeth" ] } }
-    // It adds a button to the filter section that lists only the named buildings, or hides them. Names of the other
+    // It adds a filter that lists only the named buildings, or all others. Names of the other
     // faction are never found, so one file serves both. No Tabs = every tab that lists one of the buildings.
     public sealed record StatisticsFilterSpec : ComponentSpec
     {
@@ -63,15 +63,31 @@ namespace TimberbornBetterStatistics
     // Tabs are added the game's own way (a BatchControlModule); this mod makes sure two mods can use the same number.
     public static class Statistics
     {
-        public const int ApiVersion = 2;
+        public const int ApiVersion = 3;
 
-        // Filter section: a button. The first click lists only the rows `keep` accepts, the second hides those, the third
-        // turns it off. Active filters add up.
+        // Filter section: your text with a list "any / yes / no". Yes lists only the rows `keep` accepts, no only the others.
+        // Active filters add up.
         public static void AddFilter(string id, string text, string tooltip, Func<EntityComponent, bool> keep, Func<string, bool> tabs = null, int order = 100) =>
             Registry.Add(new Entry(Section.Filter, id, tabs, order) { Text = text, Tooltip = tooltip, Keep = NotNull(keep, nameof(keep)) });
 
-        // Filter section: anything of your own (a slider, a dropdown). `keep` is optional and always applies on its tabs;
-        // return true for every row while your control filters nothing, and call Refresh() when it changes.
+        // Filter section: a list to pick one of `texts`, with "all" before them. `keep` gets the row and the number of the
+        // picked text (0 = the first of yours); it is not asked while "all" is picked. Needs ApiVersion 3.
+        public static void AddFilterChoice(string id, string label, IReadOnlyList<string> texts, Func<EntityComponent, int, bool> keep, Func<string, bool> tabs = null, int order = 100)
+        {
+            NotNull(keep, nameof(keep));
+            var entry = new Entry(Section.FilterChoice, id, tabs, order) { Text = label, Texts = NotNull(texts, nameof(texts)).ToArray() };
+            entry.Keep = entity => keep(entity, entry.Picked - 1);
+            Registry.Add(entry);
+        }
+
+        // Filter section of the goods statistics tab: like AddFilter, for goods. `keep` gets the good's id, for
+        // example "Water". Needs ApiVersion 3.
+        public static void AddGoodFilter(string id, string text, string tooltip, Func<string, bool> keep, int order = 100) =>
+            Registry.Add(new Entry(Section.GoodFilter, id, tab => tab == StatisticsTabs.GoodStatistics, order) { Text = text, Tooltip = tooltip, KeepGood = NotNull(keep, nameof(keep)) });
+
+        // Filter section: anything of your own (a slider, a switch). `keep` is optional and always applies on its tabs;
+        // return true for every row while your control filters nothing, and call Refresh() when it changes. Set it back when
+        // FiltersCleared runs.
         public static void AddFilterItem(string id, Func<VisualElement> create, Func<EntityComponent, bool> keep = null, Func<string, bool> tabs = null, int order = 100) =>
             Registry.Add(new Entry(Section.FilterItem, id, tabs, order) { Create = NotNull(create, nameof(create)), Keep = keep });
 
@@ -132,9 +148,12 @@ namespace TimberbornBetterStatistics
 
         public static event Action ColorsChanged;
         public static event Action SideChanged;
+        // The player pressed Clear: set your own controls back to "everything". Needs ApiVersion 3.
+        public static event Action FiltersCleared;
 
         internal static void RaiseColorsChanged() => Raise(ColorsChanged, nameof(ColorsChanged));
         internal static void RaiseSideChanged() => Raise(SideChanged, nameof(SideChanged));
+        internal static void RaiseFiltersCleared() => Raise(FiltersCleared, nameof(FiltersCleared));
 
         // One listener that throws must not stop the others.
         private static void Raise(Action listeners, string name)
@@ -156,7 +175,7 @@ namespace TimberbornBetterStatistics
         private static T NotNull<T>(T value, string name) where T : class => value ?? throw new ArgumentNullException(name);
     }
 
-    internal enum Section { Filter, FilterItem, FilterSet, Sorter, RowDetail, TopButton, Title, AboveList, BelowList }
+    internal enum Section { Filter, FilterChoice, GoodFilter, FilterItem, FilterSet, Sorter, RowDetail, TopButton, Title, AboveList, BelowList }
 
     // One thing a mod (or this one) added. Its code runs only through Run, which switches a failing entry off.
     internal sealed class Entry
@@ -171,6 +190,9 @@ namespace TimberbornBetterStatistics
         internal Sprite Icon;
         internal Action Click;
         internal Func<EntityComponent, bool> Keep;
+        internal Func<string, bool> KeepGood;
+        internal string[] Texts;      // of a list
+        internal int Picked;          // in a list; 0 = all
         internal Func<EntityComponent, IComparable> Key;
         internal Func<VisualElement> Create;
         internal Func<EntityComponent, VisualElement> CreateDetail;
@@ -180,7 +202,7 @@ namespace TimberbornBetterStatistics
         internal Action<bool> Turn;
         internal bool? Turned;  // what a filter set was last told
 
-        internal FilterState State;   // of a filter button
+        internal FilterState State;   // of an any / yes / no filter
         internal bool Failed { get; private set; }
 
         internal Entry(Section section, string id, Func<string, bool> tabs, int order)
@@ -191,6 +213,9 @@ namespace TimberbornBetterStatistics
             Order = order;
             _tabs = tabs;
         }
+
+        // A filter set to yes or no, or a list with something picked.
+        internal bool IsOn => State != FilterState.Off || Picked > 0;
 
         internal bool NamesTabs => _tabs != null;
 
@@ -219,14 +244,18 @@ namespace TimberbornBetterStatistics
         internal static int Version { get; private set; }
         internal static bool RefreshRequested { get; set; }
 
-        // Row details are asked for on every row drawn, so their list is kept ready.
+        // Row details are asked for on every row drawn, so their list is kept ready. Once there was one, rows are still looked
+        // at after the last is gone, to take its element away.
+        internal static bool HadRowDetails { get; private set; }
         internal static Entry[] RowDetails { get; private set; } = Array.Empty<Entry>();
 
         internal static int BeginGame() => ++_game;
 
         internal static void EndGame(int game)
         {
-            if (Entries.RemoveAll(entry => entry.Game == game) > 0) MarkChanged();
+            if (Entries.RemoveAll(entry => entry.Game == game) == 0) return;
+            HadRowDetails = false;
+            MarkChanged();
         }
 
         internal static void Add(Entry entry)
@@ -236,6 +265,7 @@ namespace TimberbornBetterStatistics
             if (old != null)
             {
                 entry.State = old.State;
+                if (entry.Texts != null && old.Picked <= entry.Texts.Length) entry.Picked = old.Picked;
                 Entries.Remove(old);
             }
             Entries.Add(entry);
@@ -251,6 +281,7 @@ namespace TimberbornBetterStatistics
         {
             Version++;
             RowDetails = Of(Section.RowDetail).ToArray();
+            HadRowDetails |= RowDetails.Length > 0;
         }
 
         internal static void RequestRefresh() => RefreshRequested = true;

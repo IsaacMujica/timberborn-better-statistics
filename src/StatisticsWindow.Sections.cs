@@ -13,12 +13,15 @@ namespace TimberbornBetterStatistics
         private const float RowRefreshSeconds = 1f;
 
         private VisualElement _topButtons, _titleItems, _filterSection, _filterItems, _setPlace, _aboveList, _belowList;
-        private VisualElement _groupPlace, _sortPlace;
-        private Button _directionButton, _idleButton, _foldButton, _clearButton;
+        private VisualElement _searchLine, _sortLine, _ownItems;
+        private Choice _sort, _group;
+        private Toggle _idle;
+        private Button _directionButton, _foldButton, _unfoldButton, _clearButton;
         private Label _count, _searchHint;
         private TextField _search;
         private Action _updateSearchHint;
         private readonly Dictionary<Entry, VisualElement> _elements = new Dictionary<Entry, VisualElement>();
+        private readonly Dictionary<Entry, Choice> _lists = new Dictionary<Entry, Choice>();
         private const float FoldCheckSeconds = 0.25f;
         private int _shownVersion = -1;
         private int _foldable;
@@ -38,9 +41,6 @@ namespace TimberbornBetterStatistics
             _aboveList = FullWidth("BetterStatisticsAboveList");
             _root.Insert(_root.IndexOf(_content) + 1, _aboveList);
             _filterSection = FullWidth("BetterStatisticsFilters");
-            _filterSection.style.flexDirection = FlexDirection.Row;
-            _filterSection.style.flexWrap = Wrap.Wrap;
-            _filterSection.style.alignItems = Align.Center;
             _root.Insert(_root.IndexOf(_aboveList) + 1, _filterSection);
 
             _titleItems = Row();
@@ -51,45 +51,96 @@ namespace TimberbornBetterStatistics
 
             // Another mod's whole filter bar, on a line of its own.
             _setPlace = new VisualElement { name = "BetterStatisticsFilterSets" };
-            _setPlace.style.width = Length.Percent(100);
             _filterSection.Add(_setPlace);
-
-            _search = Field("BetterStatisticsSearch", 26, 190);
-            _search.style.marginRight = 4;
-            _searchHint = Hint(_search, out _updateSearchHint);
-            _search.RegisterValueChangedCallback(_ => ApplyFilters());
-            _filterSection.Add(_search);
-            _groupPlace = Row();
-            _filterSection.Add(_groupPlace);
-            _idleButton = TextButton(T("BetterStatistics.HideIdle"), () => { _hideIdle = !_hideIdle; ShowPressed(_idleButton, _hideIdle); ApplyFilters(); });
-            Tip(_idleButton, T("BetterStatistics.HideIdleTip"));
-            _filterSection.Add(_idleButton);
-            _filterItems = Row();
-            _filterItems.style.flexWrap = Wrap.Wrap;
-            _filterItems.style.flexShrink = 1;
-            _filterSection.Add(_filterItems);
-            _clearButton = TextButton(T("BetterStatistics.Clear"), ClearFilters);
-            Tip(_clearButton, T("BetterStatistics.ClearTip"));
-            _filterSection.Add(_clearButton);
-            _count = Text(string.Empty, Muted);
-            _count.style.marginLeft = 4;
-            _count.style.marginRight = 6;
-            _filterSection.Add(_count);
-            var spring = new VisualElement();
-            spring.style.flexGrow = 1;
-            _filterSection.Add(spring);
-            _sortPlace = Row();
-            _filterSection.Add(_sortPlace);
-            _directionButton = TextButton(string.Empty, () => { _descending = !_descending; ShowDirection(); RefreshRows(); });
-            Tip(_directionButton, T("BetterStatistics.DirectionTip"));
-            _filterSection.Add(_directionButton);
-            _foldButton = TextButton(string.Empty, () => Folding.ToggleAll(FoldKeys()));
-            _filterSection.Add(_foldButton);
+            BuildSearchLine();
+            BuildSortLine();
+            BuildFilterLines();
 
             Folding.CreateButton = (text, action) => TextButton(text, action);
             Folding.Changed = RefreshRows;
             AddBuiltIns();
             AddBlueprintFilters();
+        }
+
+        // From the top: search and folding, then sorting and group, then the filters. The first two lines are the same on
+        // every tab, and a tool that has nothing to do there is gray: each stays where the player learned to find it.
+        private void BuildSearchLine()
+        {
+            _searchLine = Row();
+            _searchLine.style.height = 32;
+            _search = Field("BetterStatisticsSearch", 26, 230);
+            _search.style.marginRight = 4;
+            _searchHint = Hint(_search, out _updateSearchHint);
+            _search.RegisterValueChangedCallback(_ => ApplyFilters());
+            _searchLine.Add(_search);
+            _clearButton = FixedButton("BetterStatistics.Clear", 90, ClearFilters);
+            Tip(_clearButton, T("BetterStatistics.ClearTip"));
+            _searchLine.Add(_clearButton);
+            _count = Text(string.Empty, Muted, 170);
+            _count.style.marginLeft = 6;
+            _searchLine.Add(_count);
+            _searchLine.Add(Spring());
+            _unfoldButton = FixedButton("BetterStatistics.UnfoldAll", 116, () => Folding.SetAll(FoldKeys(), false));
+            _searchLine.Add(_unfoldButton);
+            _foldButton = FixedButton("BetterStatistics.FoldAll", 116, () => Folding.SetAll(FoldKeys(), true));
+            _searchLine.Add(_foldButton);
+            _filterSection.Add(_searchLine);
+        }
+
+        private void BuildSortLine()
+        {
+            _sortLine = Row();
+            _sortLine.style.height = 32;
+            _sort = new Choice(this, T("BetterStatistics.Sort"), 60);
+            _sort.Root.style.width = 260;
+            _sortLine.Add(_sort.Root);
+            _directionButton = FixedButton("BetterStatistics.Ascending", 130, () => { _descending = !_descending; ShowDirection(); RefreshRows(); });
+            Tip(_directionButton, T("BetterStatistics.DirectionTip"));
+            _directionButton.style.marginLeft = 6;
+            _sortLine.Add(_directionButton);
+            _sortLine.Add(Spring());
+            _group = new Choice(this, T("BetterStatistics.Group"), 60);
+            _group.Root.style.width = 300;
+            _sortLine.Add(_group.Root);
+            _filterSection.Add(_sortLine);
+        }
+
+        // The filters stand in columns of equal width; other mods' own controls get a line below them.
+        private void BuildFilterLines()
+        {
+            _filterItems = Row();
+            _filterItems.style.flexWrap = Wrap.Wrap;
+            _filterSection.Add(_filterItems);
+            _ownItems = Row();
+            _ownItems.style.flexWrap = Wrap.Wrap;
+            _filterSection.Add(_ownItems);
+            _idle = _loader.LoadVisualElement("Game/BatchControl/PopulationStatisticsToggle").Q<Toggle>("Toggle");
+            _idle.text = T("BetterStatistics.HideIdle");
+            _idle.style.width = Length.Percent(FilterColumn);
+            _idle.style.height = 30;
+            _idle.style.marginLeft = _idle.style.marginRight = _idle.style.marginTop = _idle.style.marginBottom = 0;
+            _idle.RegisterValueChangedCallback(changed => { _hideIdle = changed.newValue; ApplyFilters(); });
+            Tip(_idle, T("BetterStatistics.HideIdleTip"));
+        }
+
+        // Percent of the line: three filters. The game's list keeps 56 px for its arrow and margins, so in narrower columns the
+        // picked text ("unemployed", Spanish "todos") would be cut.
+        private const float FilterColumn = 100f / 3;
+
+        private Button FixedButton(string text, float width, Action action)
+        {
+            var button = TextButton(T(text), action);
+            button.style.width = width;
+            button.style.paddingLeft = button.style.paddingRight = 2;
+            button.style.unityTextAlign = TextAnchor.MiddleCenter;
+            return button;
+        }
+
+        private static VisualElement Spring()
+        {
+            var spring = new VisualElement();
+            spring.style.flexGrow = 1;
+            return spring;
         }
 
         private static VisualElement FullWidth(string name)
@@ -215,7 +266,12 @@ namespace TimberbornBetterStatistics
         }
 
         // A filter that names no tabs shows wherever there is something to filter.
-        private bool Shows(Entry entry, string tab) => entry.ShowsOn(tab) && (entry.Section != Section.Filter || entry.NamesTabs || ListsEntities());
+        private bool Shows(Entry entry, string tab)
+        {
+            if (!entry.ShowsOn(tab)) return false;
+            if (entry.Section == Section.GoodFilter) return OwnCards();
+            return entry.NamesTabs || entry.Section != Section.Filter && entry.Section != Section.FilterChoice || ListsEntities();
+        }
 
         // Fills every section for the open tab. An entry's element is made once per game and kept.
         private void ShowSections()
@@ -226,6 +282,7 @@ namespace TimberbornBetterStatistics
             {
                 _elements[gone]?.RemoveFromHierarchy();
                 _elements.Remove(gone);
+                _lists.Remove(gone);
             }
             Fill(_topButtons, tab, Section.TopButton);
             Fill(_titleItems, tab, Section.Title);
@@ -236,39 +293,40 @@ namespace TimberbornBetterStatistics
             bool own = OwnFilters(), cards = own && Cards.IsCardTab(tab), search = cards || own && ListsEntities();
             Rows.FoldTab = StatisticsSettings.FoldGroups && tab != StatisticsTabs.Migration && !Cards.IsCardTab(tab) ? tab : null;
             _foldable = Rows.CountFoldable(_tab);
-            int filters = Fill(_filterItems, tab, Section.Filter, Section.FilterItem);
+            int filters = Fill(_filterItems, tab, Section.Filter, Section.FilterChoice, Section.GoodFilter) + Fill(_ownItems, tab, Section.FilterItem);
+            if (cards && tab == StatisticsTabs.GoodStatistics) _filterItems.Insert(0, _idle);
             _sorters = own && ListsEntities() ? Registry.Of(Section.Sorter).Where(entry => entry.ShowsOn(tab)).ToList()
                 : cards ? Registry.Of(Section.Sorter).Where(entry => entry.Id == SortByName).ToList() : new List<Entry>();
             _searchHint.text = T(cards ? "BetterStatistics.SearchName" : "BetterStatistics.Search");
-            SetShown(_search, search);
-            SetShown(_idleButton, cards && tab == StatisticsTabs.GoodStatistics);
-            ShowPressed(_idleButton, _hideIdle);
-            bool groups = ShowGroups(own, tab);
-            ShowSorters();
-            bool section = StatisticsSettings.FilterSection && (search || groups || filters > 0 || Rows.FoldTab != null && Rows.FoldKeys(_tab).Count > 0);
-            SetShown(_filterSection, _setPlace.childCount > 0 || section);
-            SetShown(_filterItems, StatisticsSettings.FilterSection);
+            _search.SetEnabled(search);
+            bool groups = OfferGroups(own, tab);
+            OfferSorters();
+            bool on = StatisticsSettings.FilterSection;
+            bool lines = on && (search || groups || filters > 0 || Rows.FoldTab != null && Rows.FoldKeys(_tab).Count > 0);
+            SetShown(_searchLine, lines);
+            // Beside another mod's bar only what folds is ours.
+            SetShown(_sortLine, lines && (search || groups));
+            SetShown(_filterItems, on && _filterItems.childCount > 0);
+            SetShown(_ownItems, on && _ownItems.childCount > 0);
+            SetShown(_filterSection, _setPlace.childCount > 0 || lines);
             ApplyFilters();
         }
 
-        // The list to pick one group, where there are at least two.
-        private bool ShowGroups(bool own, string tab)
+        // The list to pick one group; gray where there are not at least two.
+        private bool OfferGroups(bool own, string tab)
         {
-            _groupPlace.Clear();
-            if (!own || tab == StatisticsTabs.Migration) return false;
-            var names = tab == StatisticsTabs.GoodStatistics ? _goodGroups.GoodGroupSpecs.Select(group => group.DisplayName.Value).ToList()
-                : tab == StatisticsTabs.PopulationStatistics ? new List<string>() : Rows.Captions(_tab);
+            var names = !own || tab == StatisticsTabs.Migration || tab == StatisticsTabs.PopulationStatistics ? new List<string>()
+                : tab == StatisticsTabs.GoodStatistics ? _goodGroups.GoodGroupSpecs.Select(group => group.DisplayName.Value).ToList() : Rows.Captions(_tab);
             // A group that is gone (the last building of its kind) would leave an empty list.
             if (_groups.TryGetValue(tab, out var picked) && !names.Contains(picked)) _groups.Remove(tab);
-            if (names.Count < 2) return false;
-            var texts = names.Prepend(T("BetterStatistics.AllGroups")).ToList();
-            _groupPlace.Add(Choice(T("BetterStatistics.Group"), 170, texts, () => names.IndexOf(OnlyGroup()) + 1, index =>
+            _group.Offer(names.Prepend(T("BetterStatistics.AllGroups")), () => names.IndexOf(OnlyGroup()) + 1, index =>
             {
                 if (index == 0) _groups.Remove(tab);
                 else _groups[tab] = names[index - 1];
                 ApplyFilters();
-            }));
-            return true;
+            });
+            _group.Enable(names.Count > 1);
+            return names.Count > 1;
         }
 
         private string OnlyGroup() => _tab != null && _groups.TryGetValue(_tab.TabNameLocKey, out var group) ? group : null;
@@ -295,19 +353,14 @@ namespace TimberbornBetterStatistics
         {
             switch (entry.Section)
             {
+                case Section.FilterChoice:
+                    return FilterList(entry, entry.Texts.Prepend(T("BetterStatistics.All")), () => entry.Picked, index => entry.Picked = index, entry.Tooltip);
                 case Section.Filter:
-                    Button filter = null;
-                    filter = TextButton(entry.Text ?? entry.Id, () =>
-                    {
-                        entry.State = FilterStates.Next(entry.State);
-                        ShowState(filter, entry);
-                        ApplyFilters();
-                    });
-                    filter.style.marginTop = 1;
-                    filter.style.marginBottom = 1;
-                    ShowState(filter, entry);
-                    Tip(filter, (string.IsNullOrEmpty(entry.Tooltip) ? string.Empty : entry.Tooltip + "\n") + T("BetterStatistics.FilterTip"));
-                    return filter;
+                case Section.GoodFilter:
+                    // In the order of FilterState.
+                    return FilterList(entry, new[] { T("BetterStatistics.FilterAny"), T("BetterStatistics.FilterYes"), T("BetterStatistics.FilterNo") },
+                        () => (int)entry.State, index => entry.State = (FilterState)index,
+                        (string.IsNullOrEmpty(entry.Tooltip) ? string.Empty : entry.Tooltip + "\n") + T("BetterStatistics.FilterTip"));
                 case Section.TopButton:
                     var button = IconButton(entry.Icon, entry.Text ?? "?", () => entry.Run<object>(() => { entry.Click(); return null; }, null));
                     Tip(button, entry.Tooltip);
@@ -322,14 +375,17 @@ namespace TimberbornBetterStatistics
             }
         }
 
-        private static readonly Color HideColor = new Color(0.45f, 0.20f, 0.14f);
-
-        private void ShowState(Button filter, Entry entry)
+        private VisualElement FilterList(Entry entry, IEnumerable<string> texts, Func<int> get, Action<int> set, string tooltip)
         {
-            string text = entry.Text ?? entry.Id;
-            filter.text = entry.State == FilterState.Only ? string.Format(T("BetterStatistics.FilterOnly"), text)
-                : entry.State == FilterState.Hide ? string.Format(T("BetterStatistics.FilterHide"), text) : text;
-            filter.style.backgroundColor = entry.State == FilterState.Only ? PressedColor : entry.State == FilterState.Hide ? HideColor : ButtonColor;
+            string label = entry.Text ?? entry.Id;
+            var list = new Choice(this, label, entry.Section == Section.FilterChoice ? 80 : 115);
+            list.Root.style.width = Length.Percent(FilterColumn);
+            list.Root.style.paddingRight = 10;
+            list.Offer(texts, get, index => { set(index); ApplyFilters(); });
+            // With its name, which may be too long for the column.
+            Tip(list.Root, string.IsNullOrEmpty(tooltip) ? label : label + "\n" + tooltip);
+            _lists[entry] = list;
+            return list.Root;
         }
 
         private static void ShowPressed(Button button, bool pressed) => button.style.backgroundColor = pressed ? PressedColor : ButtonColor;
@@ -343,25 +399,28 @@ namespace TimberbornBetterStatistics
             else
             {
                 bool own = OwnFilters() && !Cards.IsCardTab(tab);
-                Rows.SetFilters(Registry.Of(Section.Filter, Section.FilterItem)
-                        .Where(entry => entry.Keep != null && (entry.State != FilterState.Off || entry.Section == Section.FilterItem) && Shows(entry, tab)).ToList(),
+                Rows.SetFilters(Registry.Of(Section.Filter, Section.FilterChoice, Section.FilterItem)
+                        .Where(entry => entry.Keep != null && (entry.IsOn || entry.Section == Section.FilterItem) && Shows(entry, tab)).ToList(),
                     own && ListsEntities() ? _search.value : null, own ? OnlyGroup() : null);
             }
             RefreshRows();
         }
 
-        // Everything but the sorting and the other mods' own controls.
+        // Everything but the sorting. Other mods set their own controls back when they hear of it.
         private void ClearFilters()
         {
             _search.SetValueWithoutNotify(string.Empty);
             _updateSearchHint();
             _hideIdle = false;
+            _idle.SetValueWithoutNotify(false);
             _groups.Clear();
-            foreach (var entry in Registry.Of(Section.Filter))
+            foreach (var entry in Registry.Of(Section.Filter, Section.FilterChoice, Section.GoodFilter))
             {
                 entry.State = FilterState.Off;
-                if (_elements.TryGetValue(entry, out var element) && element is Button filter) ShowState(filter, entry);
+                entry.Picked = 0;
+                if (_lists.TryGetValue(entry, out var list)) list.Refresh();
             }
+            Statistics.RaiseFiltersCleared();
             ShowSections();
         }
 
@@ -371,29 +430,27 @@ namespace TimberbornBetterStatistics
 
         private Entry Sorter() => StatisticsSettings.FilterSection ? _sorters.Find(entry => entry.Id == _sorterId) : null;
 
-        private void ShowSorters()
+        private void OfferSorters()
         {
-            _sortPlace.Clear();
-            ShowDirection();
-            if (_sorters.Count == 0) return;
             var sorters = _sorters;
-            _sortPlace.Add(Choice(T("BetterStatistics.Sort"), 170, sorters.Select(entry => entry.Text).Prepend(T("BetterStatistics.SortGame")).ToList(),
-                () => sorters.FindIndex(entry => entry.Id == _sorterId) + 1, index =>
-                {
-                    _sorterId = index == 0 ? null : sorters[index - 1].Id;
-                    ShowDirection();
-                    RefreshRows();
-                }));
+            _sort.Offer(sorters.Select(entry => entry.Text).Prepend(T("BetterStatistics.SortGame")), () => sorters.FindIndex(entry => entry.Id == _sorterId) + 1, index =>
+            {
+                _sorterId = index == 0 ? null : sorters[index - 1].Id;
+                ShowDirection();
+                RefreshRows();
+            });
+            _sort.Enable(sorters.Count > 0);
+            ShowDirection();
         }
 
         private void ShowDirection()
         {
-            SetShown(_directionButton, Sorter() != null);
+            _directionButton.SetEnabled(Sorter() != null);
             _directionButton.text = T(_descending ? "BetterStatistics.Descending" : "BetterStatistics.Ascending");
         }
 
         // Each frame while the window is open: redoes filters and order when something changed, and once a second while
-        // any is on (workers, statuses and rows change by themselves). With nothing on it does nothing, except on the two
+        // any is on (workers, statuses and rows change by themselves). With nothing on it only counts, except on the two
         // graph tabs, where the game adds its cards late.
         private void UpdateRows()
         {
@@ -405,11 +462,19 @@ namespace TimberbornBetterStatistics
             var sorter = Sorter();
             bool cards = OwnCards();
             bool active = cards || Rows.Filtering || sorter != null;
-            if (!_rowsDirty && !(active && Time.unscaledTime >= _nextRowRefresh)) return;
+            if (!_rowsDirty && Time.unscaledTime < _nextRowRefresh) return;
+            bool redo = _rowsDirty || active;
             _rowsDirty = false;
             _nextRowRefresh = Time.unscaledTime + RowRefreshSeconds;
             try
             {
+                ShowAges();
+                if (!redo)
+                {
+                    ShowTotal();
+                    return;
+                }
+                if (!cards && (_sorted || sorter != null || Rows.Filtering)) FastRows.AttachAll();
                 Rows.BeginCount();
                 _tab.UpdateRowsVisibility();
                 if (Cards.IsCardTab(_tab.TabNameLocKey)) RefreshCards(cards, sorter != null);
@@ -417,11 +482,12 @@ namespace TimberbornBetterStatistics
                 {
                     if (sorter != null || _sorted) Rows.Sort(_tab, sorter, _descending);
                     _sorted = sorter != null;
-                    ShowCount(Rows.Filtering, Rows.Shown, Rows.Total);
+                    if (Rows.Filtering) ShowCount(Rows.Picked, Rows.Shown, Rows.Total);
+                    else ShowTotal();
                 }
                 var keys = FoldKeys();
-                SetShown(_foldButton, StatisticsSettings.FilterSection && keys.Count > 1);
-                _foldButton.text = T(Folding.AllFolded(keys) ? "BetterStatistics.UnfoldAll" : "BetterStatistics.FoldAll");
+                _unfoldButton.SetEnabled(Folding.AnyFolded(keys));
+                _foldButton.SetEnabled(keys.Count > 0 && !Folding.AllFolded(keys));
             }
             catch (Exception e)
             {
@@ -434,7 +500,11 @@ namespace TimberbornBetterStatistics
         // When another bar takes over, the cards get the game's look back once and are then left alone.
         private void RefreshCards(bool own, bool sorted)
         {
-            if (!own && !_cardsChanged) return;
+            if (!own && !_cardsChanged)
+            {
+                ShowCount(false, 0, 0);
+                return;
+            }
             _cardsChanged = own;
             var view = new Cards.View { GoodName = id => _goods.GetGood(id).PluralDisplayName.Value };
             if (own)
@@ -442,6 +512,7 @@ namespace TimberbornBetterStatistics
                 view.Search = new SearchText(_search.value);
                 view.Group = OnlyGroup();
                 view.HideIdle = _hideIdle && _tab.TabNameLocKey == StatisticsTabs.GoodStatistics;
+                view.GoodFilters = Registry.Of(Section.GoodFilter).Where(entry => entry.IsOn).ToList();
                 view.ByName = sorted;
                 view.Descending = _descending;
                 view.Fold = StatisticsSettings.FoldGroups; // TImprove 4 UI has no fold buttons on these two tabs
@@ -452,11 +523,18 @@ namespace TimberbornBetterStatistics
             if (Cards.Total == 0) _nextRowRefresh = Time.unscaledTime + 0.1f;
         }
 
-        private void ShowCount(bool filtering, int shown, int total)
+        // Nothing is filtered: all of all. Where another bar is in charge the count is its own business.
+        private void ShowTotal()
         {
-            SetShown(_count, filtering);
-            SetShown(_clearButton, filtering);
-            if (filtering) _count.text = string.Format(T("BetterStatistics.Count"), shown, total);
+            int total = OwnFilters() && !Cards.IsCardTab(_tab.TabNameLocKey) ? Rows.CountVisible(_tab) : 0;
+            ShowCount(false, total, total);
+        }
+
+        private void ShowCount(bool picked, int shown, int total)
+        {
+            _clearButton.SetEnabled(picked);
+            _count.text = total == 0 ? string.Empty : string.Format(T("BetterStatistics.Count"), shown, total);
+            _count.style.color = picked ? TextColor : Muted;
         }
     }
 }

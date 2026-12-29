@@ -1,9 +1,9 @@
 {
   "Name": "Better Statistics Example",
-  "Version": "0.3.1.0",
+  "Version": "0.5.2.0",
   "Id": "LocalAI.BetterStatisticsExample",
   "MinimumGameVersion": "1.1.2.9",
-  "Description": "Sample for modders: one entry in every section of Better Statistics, twelve empty tabs and one entry that fails on purpose. Not for playing.",
+  "Description": "Sample for modders: one entry in every section of Better Statistics, and a tab of its own.",
   "RequiredMods": [],
   "OptionalMods": []
 }

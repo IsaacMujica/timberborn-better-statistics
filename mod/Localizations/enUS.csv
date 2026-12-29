@@ -2,7 +2,7 @@ ID,Text,Comment
 BetterStatistics.SettingsTip,"Window settings: tabs, colors, filters",Tooltip of the gear
 BetterStatistics.SideTip,Move the window to the other side,Tooltip of the double arrow
 BetterStatistics.Search,"Name, district, problem",Hint in the search field
-BetterStatistics.Sort,Sort,Label before the sort list
+BetterStatistics.Sort,Sort by,Label before the sort list
 BetterStatistics.SortGame,as the game,Sort list: the game's own order
 BetterStatistics.SortName,name,Sort list
 BetterStatistics.DirectionTip,Reverse the order,Tooltip of the direction button
@@ -32,10 +32,10 @@ BetterStatistics.TransparencyTip,Transparency,Tooltip of - and +
 BetterStatistics.FilterSet,{0} filters,Setting: another mod's filter bar; {0} is its name
 BetterStatistics.FilterSetTip,"On: the filters and sorting of {0}. Off: the search and sorting of Better Statistics take their place.",Setting tooltip
 BetterStatistics.SearchName,Name,Hint in the search field of the two graph tabs
-BetterStatistics.SortProblems,problems,Sort list
+BetterStatistics.SortProblems,kind of problem,Sort list
 BetterStatistics.SortAge,age,Sort list
 BetterStatistics.SortWorkers,workers,Sort list
-BetterStatistics.SortFreePlaces,free places,Sort list
+BetterStatistics.SortFreePlaces,free worker places,Sort list
 BetterStatistics.SortWorkerPlaces,worker places,Sort list
 BetterStatistics.SortProductivity,productivity,Sort list
 BetterStatistics.SortDistrict,district,Sort list
@@ -44,23 +44,28 @@ BetterStatistics.FilterProblems,Problems,Filter button
 BetterStatistics.FilterProblemsTip,Shows a problem icon in the game.,Tooltip
 BetterStatistics.FilterPaused,Paused,Filter button
 BetterStatistics.FilterPausedTip,Buildings you paused.,Tooltip
-BetterStatistics.FilterMissingWorkers,Missing workers,Filter button
+BetterStatistics.FilterMissingWorkers,Understaffed,Filter list
 BetterStatistics.FilterMissingWorkersTip,Workplaces with fewer workers than you asked for.,Tooltip
-BetterStatistics.FilterEmployed,Employed,Filter button
-BetterStatistics.FilterEmployedTip,Beavers and bots with a workplace.,Tooltip
-BetterStatistics.FilterUnemployed,Unemployed,Filter button
-BetterStatistics.FilterUnemployedTip,Those who can work but have no workplace.,Tooltip
-BetterStatistics.FilterTip,"Click: only these. Again: hide these. Again: off.",Tooltip of every filter button
-BetterStatistics.FilterOnly,Only: {0},Filter button; {0} is the name of the filter
-BetterStatistics.FilterHide,Hide: {0},Filter button; {0} is the name of the filter
+BetterStatistics.FilterEmployed,employed,Filter list
+BetterStatistics.FilterUnemployed,unemployed,Filter list
+BetterStatistics.FilterTip,"Yes: only these. No: only the others. Any: everything.",Tooltip of every filter button
 BetterStatistics.Group,Group,Label before the group list
 BetterStatistics.AllGroups,all,Group list
 BetterStatistics.HideIdle,Hide idle,Button on the goods tab
 BetterStatistics.HideIdleTip,"Hides goods with no stock, production or use on the last day.",Tooltip
-BetterStatistics.Clear,Clear,Button
+BetterStatistics.Clear,Clear all,Button
 BetterStatistics.ClearTip,Turns off the search and every filter,Tooltip
-BetterStatistics.Count,{0} of {1},Rows shown of all rows
+BetterStatistics.Count,{0} of {1} shown,Rows shown of all rows
 BetterStatistics.FoldAll,Fold all,Button
 BetterStatistics.UnfoldAll,Unfold all,Button
 BetterStatistics.FoldGroups,Fold groups,Setting
 BetterStatistics.FoldGroupsTip,"A + or - button on each group shows or hides its rows. Where TImprove 4 UI shows its own buttons, those are used.",Setting tooltip
+BetterStatistics.FilterAny,any,Filter list: the filter is off
+BetterStatistics.FilterYes,yes,Filter list: only these
+BetterStatistics.FilterNo,no,Filter list: only the others
+BetterStatistics.FilterEmployment,Work,Label of a filter list
+BetterStatistics.All,all,List: no choice made
+BetterStatistics.Ages,Beaver age,Title of a card
+BetterStatistics.AgesLine,"Average {0} days, oldest {1}. Adults: {2}, children: {3}",Under the age bars
+BetterStatistics.FastOpening,Fast opening,Setting
+BetterStatistics.FastOpeningTip,"Long lists open fast: a row is built when it comes on screen, not all at once.",Setting tooltip

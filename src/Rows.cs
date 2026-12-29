@@ -21,6 +21,8 @@ namespace TimberbornBetterStatistics
             AccessTools.FieldRefAccess<BatchControlRowGroup, List<BatchControlRow>>("_rows");
         private static readonly AccessTools.FieldRef<BatchControlRowGroup, BatchControlRow> HeaderOf =
             AccessTools.FieldRefAccess<BatchControlRowGroup, BatchControlRow>("_headerRow");
+        private static readonly AccessTools.FieldRef<BatchControlRow, List<IBatchControlRowItem>> ItemsOf =
+            AccessTools.FieldRefAccess<BatchControlRow, List<IBatchControlRowItem>>("_batchControlRowItems");
         private static readonly Action<BatchControlRowGroup, int> SetVisibleCount =
             (Action<BatchControlRowGroup, int>)Delegate.CreateDelegate(typeof(Action<BatchControlRowGroup, int>),
                 AccessTools.PropertySetter(typeof(BatchControlRowGroup), nameof(BatchControlRowGroup.VisibleChildrenCount)));
@@ -38,16 +40,47 @@ namespace TimberbornBetterStatistics
 
         internal static bool Filtering => Active.Count > 0 || !_search.IsEmpty || _onlyGroup != null;
 
+        // The player picked something that Clear turns off; the rule of a mod's own control alone is not that.
+        internal static bool Picked { get; private set; }
+
         internal static void SetFilters(IEnumerable<Entry> active, string search, string onlyGroup)
         {
             Active.Clear();
             Active.AddRange(active);
             _search = new SearchText(search);
             _onlyGroup = onlyGroup;
+            Picked = Active.Any(entry => entry.IsOn) || !_search.IsEmpty || onlyGroup != null;
         }
 
+        // Groups without a title that were unfolded once: what the player folds after that stays folded.
+        private static readonly HashSet<BatchControlRowGroup> Unfolded = new HashSet<BatchControlRowGroup>();
+
         // The window was closed: the game throws its rows away.
-        internal static void Forget() => Emptied.Clear();
+        internal static void Forget()
+        {
+            Emptied.Clear();
+            Unfolded.Clear();
+            FastRows.Forget();
+        }
+
+        // With one district picked the first rows may all be hidden, so then every row is there at once.
+        internal static Func<bool> OneDistrict { get; set; }
+
+        internal static void Stage(BatchControlTab tab)
+        {
+            if (OneDistrict?.Invoke() == true && !tab.IgnoreDistrictSelection) FastRows.Forget();
+            else FastRows.Stage(Groups(tab), group => RowsOf(group));
+        }
+
+        // TImprove 4 UI can fold every group when a tab opens ("Auto-collapse management groups"). A tab with one group and no
+        // title, as other mods and the statistics tabs have, then shows only a "+" on an empty page. Its box is found by name
+        // because that mod is not required; without it, or when it changes, nothing happens.
+        private static void UnfoldUntitled(BatchControlRowGroup group)
+        {
+            var header = HeaderOf(group);
+            if (group.Root.GetType().Name != "CollapsiblePanel" || header.Entity || header.Root.childCount > 0 || ItemsOf(header).Count > 0 || !Unfolded.Add(group)) return;
+            group.Root.GetType().GetMethod("SetExpand", new[] { typeof(bool) })?.Invoke(group.Root, new object[] { true });
+        }
 
         internal static IEnumerable<BatchControlRow> All(BatchControlTab tab) => Groups(tab).SelectMany(group => RowsOf(group));
 
@@ -83,6 +116,7 @@ namespace TimberbornBetterStatistics
         // After the game decided which rows of a group show: hides those the filters reject, then those of a folded group.
         internal static void AfterVisibility(BatchControlRowGroup group, ref bool anyVisible)
         {
+            UnfoldUntitled(group);
             if (Emptied.Remove(group)) group.Root.style.display = DisplayStyle.Flex;
             if (Filtering && anyVisible)
             {
@@ -148,6 +182,9 @@ namespace TimberbornBetterStatistics
         // Rows left by the filters, and rows the game would list, since BeginCount.
         internal static int Shown { get; private set; }
         internal static int Total { get; private set; }
+
+        // Rows the open tab lists now, folded groups included.
+        internal static int CountVisible(BatchControlTab tab) => Groups(tab).Sum(group => group.VisibleChildrenCount);
 
         internal static void BeginCount() => Shown = Total = 0;
 

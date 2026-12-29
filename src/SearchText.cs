@@ -21,13 +21,11 @@ namespace TimberbornBetterStatistics
         }
     }
 
-    // What a filter button does now; each click goes to the next one.
+    // What an any / yes / no filter does now: nothing, only what matches, or only the rest. The list shows them in this order.
     public enum FilterState { Off, Only, Hide }
 
     public static class FilterStates
     {
-        public static FilterState Next(FilterState state) => (FilterState)(((int)state + 1) % 3);
-
         // matches: what the filter says about this row. A filter that is off (an own control's rule) lets through what matches.
         public static bool Shows(FilterState state, bool matches) => matches != (state == FilterState.Hide);
     }

@@ -2,7 +2,7 @@
   <!-- Sample mod: uses every section of Better Statistics through the link file, so it also runs without it. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.3.1.0</Version>
+    <Version>0.5.2.0</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
     <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))=/src</PathMap>
@@ -11,7 +11,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="src/*.cs;../link/BetterStatisticsLink.cs" />
-    <GameReference Include="Bindito.Core;UnityEngine.CoreModule;UnityEngine.UIElementsModule;UnityEngine.TextRenderingModule;System.Collections.Immutable;Timberborn.SingletonSystem;Timberborn.BatchControl;Timberborn.BaseComponentSystem;Timberborn.EntitySystem;Timberborn.CoreUI;Timberborn.GameDistricts;Timberborn.Characters" />
+    <GameReference Include="Bindito.Core;UnityEngine.CoreModule;UnityEngine.UIElementsModule;UnityEngine.TextRenderingModule;System.Collections.Immutable;Timberborn.SingletonSystem;Timberborn.BatchControl;Timberborn.BaseComponentSystem;Timberborn.EntitySystem;Timberborn.CoreUI;Timberborn.Localization;Timberborn.WorkSystem;Timberborn.GameDistricts" />
     <Reference Include="@(GameReference)" HintPath="$(TimberbornManagedDirectory)/%(Identity).dll" Private="false" />
   </ItemGroup>
 </Project>

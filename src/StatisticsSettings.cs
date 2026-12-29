@@ -38,6 +38,7 @@ namespace TimberbornBetterStatistics
             new StatisticsOption("MirrorCamera", 1),
             new StatisticsOption("FilterSection", 1),
             new StatisticsOption("FoldGroups", 1),
+            new StatisticsOption("FastOpening", 1),
             // The stock colors (game 1.1.2.9, BatchControlStyle.uss). A color left at its default keeps the stock look.
             new StatisticsOption("BackgroundColor", 0x1D3529E6, true),
             new StatisticsOption("TitleColor", 0x152722FF, true),
@@ -60,6 +61,8 @@ namespace TimberbornBetterStatistics
         public static bool FilterSection => Get("FilterSection") != 0;
         // A + / - button on each group. A group where TImprove 4 UI or Settlement Stats shows its own button doesn't get a second one.
         public static bool FoldGroups => Get("FoldGroups") != 0;
+        // Rows are built when they come on screen, not all at once.
+        public static bool FastOpening => Get("FastOpening") != 0;
         public static bool SideRight => Get("SideRight") != 0;
 
         public static event Action Changed;

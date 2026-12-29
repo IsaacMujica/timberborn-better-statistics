@@ -1,5 +1,22 @@
 ID,Text,Comment
-BetterStatisticsExample.Tab,Example tab,Name of the twelve empty tabs
+BetterStatisticsExample.Tab,Heights,Name of the sample tab
+BetterStatisticsExample.Name,Sample,Name of the filter bar in the window's settings
+BetterStatisticsExample.High,High up,Filter button
+BetterStatisticsExample.HighTip,Sample filter: stands at height 6 or more,Tooltip
+BetterStatisticsExample.Level,Level,Label of the filter list
+BetterStatisticsExample.LevelLow,low,Filter list
+BetterStatisticsExample.LevelMiddle,middle,Filter list
+BetterStatisticsExample.LevelHigh,high,Filter list
+BetterStatisticsExample.From,From height,Label of the slider
+BetterStatisticsExample.Wood,Wood,Filter button on the goods tab
+BetterStatisticsExample.WoodTip,"Sample filter: logs, planks and treated planks",Tooltip
+BetterStatisticsExample.BarAll,Showing every height,Button of the sample filter bar
+BetterStatisticsExample.BarHigh,Showing high places,Button of the sample filter bar
+BetterStatisticsExample.Height,height,Sort list and row detail
+BetterStatisticsExample.ButtonTip,Sample button: writes a line to the log,Tooltip
+BetterStatisticsExample.Title,title row,Sample text
+BetterStatisticsExample.Above,above the list,Sample text
+BetterStatisticsExample.Below,below the list,Sample text
 BetterStatisticsExample.Homes,Small homes,Blueprint filter
-BetterStatisticsExample.HomesTip,Example filter from a blueprint file,Tooltip of the blueprint filter
-KeyBinding.BetterStatisticsExampleTab,Example tab,Key binding name
+BetterStatisticsExample.HomesTip,Sample filter from a blueprint file,Tooltip
+KeyBinding.BetterStatisticsExampleTab,Heights,Key binding name

@@ -2,17 +2,19 @@
 
 Better Statistics is a Timberborn mod that improves the Manage settlement window: every tab in sight, search, filters and sorting in one place, and your own colors. Other mods can add to every part of the window.
 
-[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3863612334) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
+[Steam Workshop page](https://steamcommunity.com/sharedfiles/filedetails/?id=3863612334) · [mod.io page](https://mod.io/g/timberborn/m/better-statistics) · [All my Timberborn mods](https://github.com/IsaacMujica/timberborn-mods)
 
 ![Workplaces, only the buildings with problems](pictures/1-problems.jpg)
 
 ## What it does for players
 
 - Search by name, district or problem. Capitals and accents don't matter.
-- Filter for problems, paused buildings, workplaces with missing workers, and beavers with or without a job.
-- Sort by name, problems, age, workers, free worker places, worker places, productivity, district or road distance to the district center.
+- Filter for problems, paused buildings, understaffed workplaces, and beavers with or without a job. Every tool keeps its place on every tab.
+- Sort by name, kind of problem, age, workers, free worker places, worker places, productivity, district or road distance to the district center.
 - Show one group only, or fold the groups you don't need.
 - Search, sort and tidy the goods and population graphs.
+- See how many beavers are of each age, for the settlement or one district.
+- Open long lists faster in a big town.
 - See every tab at once, in rows, or use one scrolling row.
 - Move the window to the other side. The camera moves too.
 - Hide tabs and choose the window's colors.
@@ -37,29 +39,33 @@ Two mods that give their tab the same number stop the game while it loads. This 
 
 ### Filters and sorting
 
-A filter button has three states: the first click shows only those rows, the second hides them, the third turns the filter off. Active filters add up, and the count shows how many rows are left. Rows are only hidden or moved inside their group; "as the game" brings the game's order back.
-
-![Housing sorted by distance to the district center](pictures/3-sorted-by-distance.jpg)
+A filter is a list with any, yes and no: every row, only these, only the others. Active filters add up, and the count shows how many rows are left. Rows are only hidden or moved inside their group; "as the game" brings the game's order back. Sorted by kind of problem, rows with the same problem stand together inside each group, and rows without one come last.
 
 The goods tab can be limited to one group and can hide goods with no stock, production or use on the last day.
 
 ![Goods statistics with idle goods hidden](pictures/4-goods.jpg)
 
+Population statistics has a card with the number of beavers of each age, for the settlement or one district.
+
+![The Beaver age card](pictures/3-beaver-age.jpg)
+
 ### Side and colors
 
 With the window on the right, the camera shifts to the left so the town stays in view. The game's border is a picture, so with a border color of your own plain lines take its place. **Default** brings the game's look back.
 
-![Settings with colors and the list of tabs](pictures/5-colors.jpg)
+![The settings open, with colors of your own](pictures/5-colors.jpg)
 
-![The window on the right](pictures/6-right-side.jpg)
+![The window on the right side](pictures/6-right-side.jpg)
 
 ### Speed
+
+When a list opens, the game builds every part of every row, also for the hundreds that are off screen. With **Fast opening** a row starts as an empty box of the right height, and the game's own code fills it when it first comes on screen. A long list also opens with its first 60 rows only; the others join over the next frames, 200 at a time, or at once when you sort or filter. If that fails, the list is built the game's way. In our largest test town, Population with 1,556 rows opened in 0.07 seconds instead of 0.38.
 
 While the window is closed, nothing is scanned. While it is open, filters and sorting run when you change something, and once a second while one is on. The two graph tabs are checked once a second.
 
 ### Changes to the game
 
-The mod patches these parts: adding the window's tabs, opening the window (camera side), deciding which rows of a group show, and making the goods tab's groups and cards. A patch that fails switches itself off, says so in the log and leaves the game's own behavior. If the window can't be set up, it stays as the game made it.
+The mod patches these parts: adding the window's tabs, opening the window (camera side), deciding which rows of a group show, making and drawing the rows of six lists (fast opening, details from other mods), and making the goods tab's groups and cards. A patch that fails switches itself off, says so in the log and leaves the game's own behavior. If the window can't be set up, it stays as the game made it.
 
 ## Settings
 
@@ -71,6 +77,7 @@ The gear at the top of the window opens them. Changes are saved at once, in `%US
 | Camera follows the side | on | Shifts the view when the window is on the right |
 | Filter section | on | Search, filters and sorting above the lists |
 | Fold groups | on | A + or - button on each group |
+| Fast opening | on | Rows are built when they come on screen, not all at once |
 | Background, Title row, Border | the game's look | Color and transparency |
 | Tabs shown | all | Hidden tabs still open with their hotkey |
 
@@ -94,7 +101,7 @@ If an add-on fails, only that add-on is switched off, and the log names it.
 ## Works with other mods
 
 - [TImprove 4 UI](https://steamcommunity.com/sharedfiles/filedetails/?id=3472334132): its switch-side button is moved next to close, and its fold buttons are used.
-- [Settlement Stats](https://github.com/IsaacMujica/timberborn-settlement-stats): its own tabs stay. Up to 0.6.0 it also keeps its own search and filters on the tabs it covers.
+- [Settlement Stats](https://github.com/IsaacMujica/timberborn-settlement-stats): its own tabs stay. Search and filters come from this mod.
 - Tabs of other mods appear in the rows by themselves.
 
 ## Known limits
@@ -124,7 +131,7 @@ Post in the Discussions tab of the [Workshop page](https://steamcommunity.com/sh
 
 ## About
 
-- Version described: 0.3.1.0. The version history is in the Workshop page's Change Notes.
+- Version described: 0.5.3.0. The version history is in the Workshop page's Change Notes.
 - Made with the help of AI: AI tools were used to write, test and document this mod.
 - Licence: [MIT](LICENSE). You may reuse and change this code if you keep the copyright notice. It covers this repository only, not the game or other mods.
 - This is a fan-made mod. It is not made or endorsed by Mechanistry.

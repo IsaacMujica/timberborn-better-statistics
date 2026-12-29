@@ -10,6 +10,7 @@
 //
 // What each section is, and what `tabs` receives: docs/MODDERS.md of Better Statistics.
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Timberborn.EntitySystem;
@@ -30,6 +31,14 @@ namespace YourMod
 
         internal static void AddFilter(string id, string text, string tooltip, Func<EntityComponent, bool> keep, Func<string, bool> tabs = null, int order = 100) =>
             Call(nameof(AddFilter), id, text, tooltip, keep, tabs, order);
+
+        // Needs Version 3.
+        internal static void AddFilterChoice(string id, string label, IReadOnlyList<string> texts, Func<EntityComponent, int, bool> keep, Func<string, bool> tabs = null, int order = 100) =>
+            Call(nameof(AddFilterChoice), id, label, texts, keep, tabs, order);
+
+        // Needs Version 3.
+        internal static void AddGoodFilter(string id, string text, string tooltip, Func<string, bool> keep, int order = 100) =>
+            Call(nameof(AddGoodFilter), id, text, tooltip, keep, order);
 
         internal static void AddFilterItem(string id, Func<VisualElement> create, Func<EntityComponent, bool> keep = null, Func<string, bool> tabs = null, int order = 100) =>
             Call(nameof(AddFilterItem), id, create, keep, tabs, order);
@@ -85,10 +94,19 @@ namespace YourMod
             remove => Api?.GetEvent(nameof(SideChanged)).RemoveEventHandler(null, value);
         }
 
+        // The player pressed Clear. Needs Version 3; with an older one it never runs.
+        internal static event Action FiltersCleared
+        {
+            add => Api?.GetEvent(nameof(FiltersCleared))?.AddEventHandler(null, value);
+            remove => Api?.GetEvent(nameof(FiltersCleared))?.RemoveEventHandler(null, value);
+        }
+
         private static void Call(string method, params object[] arguments)
         {
             if (Api == null) return;
-            try { Api.GetMethod(method, BindingFlags.Public | BindingFlags.Static).Invoke(null, arguments); }
+            var target = Api.GetMethod(method, BindingFlags.Public | BindingFlags.Static);
+            if (target == null) { Debug.Log("Better Statistics is too old for " + method + "; skipped."); return; }
+            try { target.Invoke(null, arguments); }
             catch (Exception e) { Debug.LogWarning("Better Statistics: " + method + " failed. " + (e.InnerException ?? e)); }
         }
 

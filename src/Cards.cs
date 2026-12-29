@@ -30,8 +30,9 @@ namespace TimberbornBetterStatistics
             internal string Group;      // name of the only group to show; null = all
             internal bool HideIdle, ByName, Descending, Fold;
             internal Func<string, string> GoodName;
+            internal IReadOnlyList<Entry> GoodFilters;  // those that are on
 
-            internal bool Filtering => Search != null && !Search.IsEmpty || Group != null || HideIdle;
+            internal bool Filtering => Search != null && !Search.IsEmpty || Group != null || HideIdle || GoodFilters?.Count > 0;
         }
 
         internal static int Shown { get; private set; }
@@ -65,11 +66,22 @@ namespace TimberbornBetterStatistics
                 string name = view.GoodName(history.GoodId);
                 cards.Add((card, name));
                 any |= Show(card, (view.Group == null || view.Group == spec.DisplayName.Value)
-                    && (view.Search == null || view.Search.Finds(name)) && !(view.HideIdle && IsIdle(history)));
+                    && (view.Search == null || view.Search.Finds(name)) && !(view.HideIdle && IsIdle(history)) && Accepts(view.GoodFilters, history.GoodId));
             }
             Set(group, any);
             Sort(items, cards, view);
             Fold(group, "Goods|" + spec.Id, view.Fold, FoldPlace.Row, items);
+        }
+
+        private static bool Accepts(IReadOnlyList<Entry> filters, string good)
+        {
+            if (filters == null) return true;
+            foreach (var entry in filters)
+            {
+                bool matches = entry.Run(() => entry.KeepGood(good), true);
+                if (!entry.Failed && !FilterStates.Shows(entry.State, matches)) return false;
+            }
+            return true;
         }
 
         private static void ApplyGraphs(VisualElement row, View view)

@@ -27,6 +27,7 @@ namespace TimberbornBetterStatistics.ModSettingsIntegration
         public ModSetting<bool> MirrorCamera { get; } = Switch(nameof(MirrorCamera));
         public ModSetting<bool> FilterSection { get; } = Switch(nameof(FilterSection));
         public ModSetting<bool> FoldGroups { get; } = Switch(nameof(FoldGroups));
+        public ModSetting<bool> FastOpening { get; } = Switch(nameof(FastOpening));
         public ColorModSetting BackgroundColor { get; } = Color(nameof(BackgroundColor));
         public ColorModSetting TitleColor { get; } = Color(nameof(TitleColor));
         public ColorModSetting BorderColor { get; } = Color(nameof(BorderColor));
@@ -46,6 +47,7 @@ namespace TimberbornBetterStatistics.ModSettingsIntegration
             Follow(nameof(MirrorCamera), MirrorCamera);
             Follow(nameof(FilterSection), FilterSection);
             Follow(nameof(FoldGroups), FoldGroups);
+            Follow(nameof(FastOpening), FastOpening);
             Follow(nameof(BackgroundColor), BackgroundColor);
             Follow(nameof(TitleColor), TitleColor);
             Follow(nameof(BorderColor), BorderColor);
@@ -77,6 +79,7 @@ namespace TimberbornBetterStatistics.ModSettingsIntegration
                 case nameof(MirrorCamera): MirrorCamera.SetValue(value != 0); return true;
                 case nameof(FilterSection): FilterSection.SetValue(value != 0); return true;
                 case nameof(FoldGroups): FoldGroups.SetValue(value != 0); return true;
+                case nameof(FastOpening): FastOpening.SetValue(value != 0); return true;
                 case nameof(BackgroundColor): BackgroundColor.SetValue(StatisticsSettings.Hex(value)); return true;
                 case nameof(TitleColor): TitleColor.SetValue(StatisticsSettings.Hex(value)); return true;
                 case nameof(BorderColor): BorderColor.SetValue(StatisticsSettings.Hex(value)); return true;

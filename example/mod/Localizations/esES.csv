@@ -1,0 +1,22 @@
+ID,Text,Comment
+BetterStatisticsExample.Tab,Alturas,Name of the sample tab
+BetterStatisticsExample.Name,Ejemplo,Name of the filter bar in the window's settings
+BetterStatisticsExample.High,En alto,Filter button
+BetterStatisticsExample.HighTip,Filtro de ejemplo: está a altura 6 o más,Tooltip
+BetterStatisticsExample.Level,Nivel,Label of the filter list
+BetterStatisticsExample.LevelLow,bajo,Filter list
+BetterStatisticsExample.LevelMiddle,medio,Filter list
+BetterStatisticsExample.LevelHigh,alto,Filter list
+BetterStatisticsExample.From,Desde altura,Label of the slider
+BetterStatisticsExample.Wood,Madera,Filter button on the goods tab
+BetterStatisticsExample.WoodTip,"Filtro de ejemplo: troncos, tablones y tablones tratados",Tooltip
+BetterStatisticsExample.BarAll,Se ven todas las alturas,Button of the sample filter bar
+BetterStatisticsExample.BarHigh,Se ven los lugares altos,Button of the sample filter bar
+BetterStatisticsExample.Height,altura,Sort list and row detail
+BetterStatisticsExample.ButtonTip,Botón de ejemplo: escribe una línea en el registro,Tooltip
+BetterStatisticsExample.Title,fila del título,Sample text
+BetterStatisticsExample.Above,encima de la lista,Sample text
+BetterStatisticsExample.Below,debajo de la lista,Sample text
+BetterStatisticsExample.Homes,Casas pequeñas,Blueprint filter
+BetterStatisticsExample.HomesTip,Filtro de ejemplo de un archivo blueprint,Tooltip
+KeyBinding.BetterStatisticsExampleTab,Alturas,Key binding name

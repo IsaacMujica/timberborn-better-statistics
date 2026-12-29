@@ -5,6 +5,6 @@
     <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Tests.cs;../src/TabOrder.cs;../src/StatisticsSettings.cs;../src/Log.cs;../src/SearchText.cs" />
+    <Compile Include="Tests.cs;../src/TabOrder.cs;../src/StatisticsSettings.cs;../src/Log.cs;../src/SearchText.cs;../src/Ages.cs" />
   </ItemGroup>
 </Project>

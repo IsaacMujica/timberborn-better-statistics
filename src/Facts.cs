@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Runtime.CompilerServices;
 using System.Text;
 using Timberborn.Buildings;
@@ -56,6 +57,18 @@ namespace TimberbornBetterStatistics
             return count;
         }
 
+        // The visible problems as one text, the same for every row with the same ones; null without any.
+        internal static string ProblemNames(EntityComponent entity)
+        {
+            var subject = entity.GetComponent<StatusSubject>();
+            if (subject == null) return null;
+            List<string> names = null;
+            foreach (var status in subject.ActiveStatuses)
+                if (status.IsVisible()) (names ??= new List<string>()).Add(status.StatusDescription ?? string.Empty);
+            names?.Sort(StringComparer.CurrentCulture);
+            return names == null ? null : string.Join("\n", names);
+        }
+
         private static readonly StringBuilder Text = new StringBuilder();
 
         // Everything the search looks in: name, district and the text of the visible statuses.
@@ -76,6 +89,8 @@ namespace TimberbornBetterStatistics
 
         private const float DistanceSeconds = 10f;
         private static readonly ConditionalWeakTable<EntityComponent, Distance> Distances = new ConditionalWeakTable<EntityComponent, Distance>();
+
+        internal static bool HasRoadDistance(EntityComponent entity) => entity.GetComponent<DistrictBuildingDistance>() != null;
 
         // The road distance the building's own panel shows. The game searches a path for it, so it is kept for a while.
         internal static int? RoadDistance(EntityComponent entity)

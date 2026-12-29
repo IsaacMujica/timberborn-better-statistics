@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using HarmonyLib;
 using Timberborn.AssetSystem;
 using Timberborn.BatchControl;
 using Timberborn.BlueprintSystem;
 using Timberborn.CameraSystem;
+using Timberborn.Characters;
 using Timberborn.CoreUI;
 using Timberborn.DropdownSystem;
 using Timberborn.Goods;
@@ -27,7 +29,7 @@ namespace TimberbornBetterStatistics
         internal static int Game;
         internal static StatisticsWindow Instance { get; private set; }
 
-        private const float TabWidth = 48, TabHeight = 44, ButtonSize = 32, CameraOffset = 0.2f;
+        private const float TabWidth = 48, TabHeight = 44, ActiveTabHeight = 52, ButtonSize = 32, CameraOffset = 0.2f;
         private static readonly Color Gold = new Color(0.80f, 0.68f, 0.40f);
         private static readonly Color TextColor = new Color(0.93f, 0.89f, 0.78f);
         private static readonly Color Muted = new Color(0.70f, 0.66f, 0.56f);
@@ -46,6 +48,8 @@ namespace TimberbornBetterStatistics
         private readonly DropdownItemsSetter _dropdowns;
         private readonly IGoodService _goods;
         private readonly GoodsGroupSpecService _goodGroups;
+        private readonly BatchControlDistrict _district;
+        private readonly CharacterPopulation _characters;
         private readonly ILoc _loc;
         private readonly int _game = Game;
 
@@ -58,7 +62,8 @@ namespace TimberbornBetterStatistics
 
         public StatisticsWindow(IBatchControlBox box, CameraHorizontalShifter cameraShifter, CameraService camera, EventBus eventBus, ISpecService specs,
             IAssetLoader assets, ITooltipRegistrar tooltips, VisualElementInitializer initializer, VisualElementLoader loader,
-            DropdownItemsSetter dropdowns, IGoodService goods, GoodsGroupSpecService goodGroups, ILoc loc)
+            DropdownItemsSetter dropdowns, IGoodService goods, GoodsGroupSpecService goodGroups,
+            BatchControlDistrict district, CharacterPopulation characters, ILoc loc)
         {
             _box = box;
             _cameraShifter = cameraShifter;
@@ -72,6 +77,8 @@ namespace TimberbornBetterStatistics
             _dropdowns = dropdowns;
             _goods = goods;
             _goodGroups = goodGroups;
+            _district = district;
+            _characters = characters;
             _loc = loc;
         }
 
@@ -89,6 +96,10 @@ namespace TimberbornBetterStatistics
                 Attach();
                 _attached = true;
                 Instance = this;
+                FastRows.Loader = _loader;
+                FastRows.Initializer = _initializer;
+                Rows.OneDistrict = () => _district.SelectedDistrict;
+                FastRows.Rebuild = () => { if (_tab != null) _tab.IsDirty = true; };
                 Statistics.IsReady = true;
                 StatisticsSettings.Changed += OnSettingsChanged;
                 _eventBus.Register(this);
@@ -106,6 +117,10 @@ namespace TimberbornBetterStatistics
             StatisticsSettings.External = null;
             StatisticsSettings.FilePath = null;
             Rows.SetFilters(Array.Empty<Entry>(), null, null);
+            FastRows.Loader = null;
+            FastRows.Initializer = null;
+            FastRows.Rebuild = null;
+            Rows.OneDistrict = null;
             Rows.FoldTab = null;
             Rows.Forget();
             Folding.Clear();
@@ -119,6 +134,9 @@ namespace TimberbornBetterStatistics
 
         private void Attach()
         {
+            // Everything that reads the game's private parts is looked up before the first change, so with a game version that
+            // no longer has them the window stays stock.
+            RuntimeHelpers.RunClassConstructor(typeof(Rows).TypeHandle);
             _root = (VisualElement)Field(_box, "_root");
             var controller = Field(_box, "_batchControlBoxTabController");
             _tabs = ((IEnumerable<BatchControlTab>)AccessTools.Property(controller.GetType(), "Tabs").GetValue(controller)).ToList();
@@ -213,6 +231,8 @@ namespace TimberbornBetterStatistics
                 tab.style.height = rows ? TabHeight : StyleKeyword.Null;
                 tab.style.marginTop = rows ? 2 : StyleKeyword.Null;
             }
+            // One row is as high as the active tab. When that tab is hidden, everything below would move up without this.
+            _tabButtons.style.minHeight = rows ? StyleKeyword.Null : ActiveTabHeight;
             // Hidden, not removed: removing the arrows would change the width and bring them back.
             var arrows = scroll ? DisplayStyle.Flex : DisplayStyle.None;
             _scrollLeft.style.display = arrows;
@@ -361,6 +381,7 @@ namespace TimberbornBetterStatistics
         public void UpdateSingleton()
         {
             if (!_attached || _tab == null) return;
+            FastRows.AttachSome();
             if (_shownVersion != Registry.Version || FoldButtonsChanged()) Safely("Showing the sections", ShowSections);
             UpdateRows();
         }

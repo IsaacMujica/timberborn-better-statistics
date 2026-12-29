@@ -64,10 +64,16 @@ foreach (int color in new[] { 0x1D3529E6, 0x152722FF, unchecked((int)0x977D52FF)
 Check("search: every word, any order", new SearchText("ana pump").Finds("Water Pump\nBanana") && !new SearchText("pump xyz").Finds("Water Pump"));
 Check("search: accents and capitals", new SearchText("almacen").Finds("Gran ALMAC\u00c9N"));
 Check("search: spaces only", new SearchText("  ").IsEmpty && new SearchText(null).Finds(null));
-Check("filter: three clicks", FilterStates.Next(FilterState.Off) == FilterState.Only && FilterStates.Next(FilterState.Only) == FilterState.Hide && FilterStates.Next(FilterState.Hide) == FilterState.Off);
+Check("filter: list order any, yes, no", (int)FilterState.Off == 0 && (int)FilterState.Only == 1 && (int)FilterState.Hide == 2);
 Check("filter: only", FilterStates.Shows(FilterState.Only, true) && !FilterStates.Shows(FilterState.Only, false));
 Check("filter: hide", !FilterStates.Shows(FilterState.Hide, true) && FilterStates.Shows(FilterState.Hide, false));
 Check("own control's rule", FilterStates.Shows(FilterState.Off, true) && !FilterStates.Shows(FilterState.Off, false));
+var few = new Ages(new[] { 0, 3, 3, 11 });
+Check("ages: one bar a day", few.Step == 1 && few.Bars.Length == 12 && few.Bars[3] == 2 && few.Range(3) == "3" && few.Highest == 2 && few.Oldest == 11);
+var many = new Ages(Enumerable.Range(0, 60));
+Check("ages: steps of 5", many.Step == 5 && many.Bars.Length == 12 && many.Bars.All(bar => bar == 5) && many.Range(11) == "55-59" && many.Average == 29.5);
+Check("ages: nobody", new Ages(Array.Empty<int>()).Bars.Length == 0);
+Check("ages: any span fits and loses none", Enumerable.Range(0, 20000).Where(i => i % 37 == 0).All(oldest => new Ages(new[] { -2, oldest }) is { } a && a.Bars.Length <= Ages.MaxBars && a.Bars.Sum() == 2));
 Directory.Delete(Path.GetDirectoryName(file), true);
 Console.WriteLine(run - failed + " of " + run + " passed");
 return failed;

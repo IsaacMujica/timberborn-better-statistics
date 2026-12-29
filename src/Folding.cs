@@ -23,15 +23,16 @@ namespace TimberbornBetterStatistics
 
         internal static void Clear() => Folded.Clear();
 
-        // Folds all, or unfolds all when every one is folded already.
-        internal static void ToggleAll(IReadOnlyCollection<string> keys)
+        internal static void SetAll(IReadOnlyCollection<string> keys, bool folded)
         {
-            if (AllFolded(keys)) Folded.ExceptWith(keys);
-            else Folded.UnionWith(keys);
+            if (folded) Folded.UnionWith(keys);
+            else Folded.ExceptWith(keys);
             Changed?.Invoke();
         }
 
         internal static bool AllFolded(IReadOnlyCollection<string> keys) => keys.Count > 0 && Folded.IsSupersetOf(keys);
+
+        internal static bool AnyFolded(IReadOnlyCollection<string> keys) => Folded.Overlaps(keys);
 
         // Makes the button the first time, keeps its sign right, and says if the group is folded.
         internal static bool Show(VisualElement place, string key, FoldPlace where)

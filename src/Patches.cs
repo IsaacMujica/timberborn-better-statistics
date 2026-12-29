@@ -78,12 +78,26 @@ namespace TimberbornBetterStatistics
         }
     }
 
+    // The game asks this for every row it takes for visible, each frame. A row hidden by a filter or a folded group has no size
+    // and stands at the top of its group, so with that top on screen the game would fill and update all of them.
     [HarmonyPatch(typeof(BatchControlRow), nameof(BatchControlRow.UpdateItems))]
-    internal static class RowDetailPatch
+    internal static class RowUpdatePatch
     {
+        private static bool Prefix(BatchControlRow __instance)
+        {
+            if (!Hook.Works("Row drawing")) return true;
+            try
+            {
+                if (StatisticsSettings.FastOpening && (FastRows.IsHidden(__instance) || FastRows.MustWait(__instance))) return false;
+                FastRows.Fill(__instance);
+            }
+            catch (Exception e) { Hook.Fail("Row drawing", e); }
+            return true;
+        }
+
         private static void Postfix(BatchControlRow __instance)
         {
-            if (Registry.RowDetails.Length == 0 || !Hook.Works("Row details")) return;
+            if (!Registry.HadRowDetails || FastRows.IsHidden(__instance) || FastRows.IsEmpty(__instance) || !Hook.Works("Row details")) return;
             try { Rows.AfterRowDrawn(__instance); }
             catch (Exception e) { Hook.Fail("Row details", e); }
         }

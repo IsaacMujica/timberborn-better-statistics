@@ -2,7 +2,7 @@ ID,Text,Comment
 BetterStatistics.SettingsTip,"Ajustes de la ventana: pestañas, colores, filtros",Tooltip of the gear
 BetterStatistics.SideTip,Mover la ventana al otro lado,Tooltip of the double arrow
 BetterStatistics.Search,"Nombre, distrito, problema",Hint in the search field
-BetterStatistics.Sort,Orden,Label before the sort list
+BetterStatistics.Sort,Ordenar,Label before the sort list
 BetterStatistics.SortGame,como el juego,Sort list: the game's own order
 BetterStatistics.SortName,nombre,Sort list
 BetterStatistics.DirectionTip,Invertir el orden,Tooltip of the direction button
@@ -32,7 +32,7 @@ BetterStatistics.TransparencyTip,Transparencia,Tooltip of - and +
 BetterStatistics.FilterSet,Filtros de {0},Setting: another mod's filter bar; {0} is its name
 BetterStatistics.FilterSetTip,"Sí: los filtros y el orden de {0}. No: la búsqueda y el orden de Better Statistics ocupan su lugar.",Setting tooltip
 BetterStatistics.SearchName,Nombre,Hint in the search field of the two graph tabs
-BetterStatistics.SortProblems,problemas,Sort list
+BetterStatistics.SortProblems,tipo de problema,Sort list
 BetterStatistics.SortAge,edad,Sort list
 BetterStatistics.SortWorkers,trabajadores,Sort list
 BetterStatistics.SortFreePlaces,puestos libres,Sort list
@@ -44,23 +44,28 @@ BetterStatistics.FilterProblems,Problemas,Filter button
 BetterStatistics.FilterProblemsTip,Muestra un icono de problema en el juego.,Tooltip
 BetterStatistics.FilterPaused,En pausa,Filter button
 BetterStatistics.FilterPausedTip,Edificios que pausaste.,Tooltip
-BetterStatistics.FilterMissingWorkers,Faltan trabajadores,Filter button
+BetterStatistics.FilterMissingWorkers,Falta personal,Filter list
 BetterStatistics.FilterMissingWorkersTip,Lugares de trabajo con menos trabajadores de los que pediste.,Tooltip
-BetterStatistics.FilterEmployed,Con trabajo,Filter button
-BetterStatistics.FilterEmployedTip,Castores y bots con un lugar de trabajo.,Tooltip
-BetterStatistics.FilterUnemployed,Sin trabajo,Filter button
-BetterStatistics.FilterUnemployedTip,Quienes pueden trabajar y no tienen lugar de trabajo.,Tooltip
-BetterStatistics.FilterTip,"Clic: solo estos. Otro: ocultarlos. Otro: apagar.",Tooltip of every filter button
-BetterStatistics.FilterOnly,Solo: {0},Filter button; {0} is the name of the filter
-BetterStatistics.FilterHide,Ocultar: {0},Filter button; {0} is the name of the filter
+BetterStatistics.FilterEmployed,con trabajo,Filter list
+BetterStatistics.FilterUnemployed,sin trabajo,Filter list
+BetterStatistics.FilterTip,"Sí: solo estos. No: solo los demás. Todos: sin filtro.",Tooltip of every filter button
 BetterStatistics.Group,Grupo,Label before the group list
 BetterStatistics.AllGroups,todos,Group list
 BetterStatistics.HideIdle,Ocultar inactivos,Button on the goods tab
 BetterStatistics.HideIdleTip,"Oculta los bienes sin existencias, producción ni consumo en el último día.",Tooltip
 BetterStatistics.Clear,Limpiar,Button
 BetterStatistics.ClearTip,Apaga la búsqueda y todos los filtros,Tooltip
-BetterStatistics.Count,{0} de {1},Rows shown of all rows
+BetterStatistics.Count,{0} de {1} visibles,Rows shown of all rows
 BetterStatistics.FoldAll,Plegar todo,Button
 BetterStatistics.UnfoldAll,Desplegar todo,Button
 BetterStatistics.FoldGroups,Plegar grupos,Setting
 BetterStatistics.FoldGroupsTip,"Un botón + o - en cada grupo muestra u oculta sus filas. Donde TImprove 4 UI muestra sus botones, se usan esos.",Setting tooltip
+BetterStatistics.FilterAny,todos,Filter list: the filter is off
+BetterStatistics.FilterYes,sí,Filter list: only these
+BetterStatistics.FilterNo,no,Filter list: only the others
+BetterStatistics.FilterEmployment,Trabajo,Label of a filter list
+BetterStatistics.All,todos,List: no choice made
+BetterStatistics.Ages,Edad de los castores,Title of a card
+BetterStatistics.AgesLine,"Media {0} días, el mayor {1}. Adultos: {2}, crías: {3}",Under the age bars
+BetterStatistics.FastOpening,Apertura rápida,Setting
+BetterStatistics.FastOpeningTip,"Las listas largas se abren rápido: cada fila se crea al aparecer en pantalla, no todas a la vez.",Setting tooltip
