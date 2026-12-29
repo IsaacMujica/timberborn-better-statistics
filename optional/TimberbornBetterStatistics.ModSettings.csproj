@@ -3,7 +3,7 @@
        OptionalModSettings only when Mod Settings is installed. Nothing is copied into the package. -->
   <PropertyGroup>
     <TargetFramework>netstandard2.1</TargetFramework>
-    <Version>0.5.3.0</Version>
+    <Version>0.5.3.1</Version>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <LangVersion>latest</LangVersion>
     <PathMap>$([System.IO.Path]::GetFullPath('$(MSBuildProjectDirectory)/..'))=/src</PathMap>

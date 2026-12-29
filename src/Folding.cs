@@ -35,13 +35,15 @@ namespace TimberbornBetterStatistics
         internal static bool AnyFolded(IReadOnlyCollection<string> keys) => Folded.Overlaps(keys);
 
         // Makes the button the first time, keeps its sign right, and says if the group is folded.
-        internal static bool Show(VisualElement place, string key, FoldPlace where)
+        internal static bool Show(VisualElement place, string groupKey, FoldPlace where)
         {
             var button = place.Q<Button>(ButtonName);
             if (button == null)
             {
+                // The key is read at the click: the game's Population tab makes its rows while this still is the key of the tab before.
                 button = CreateButton("-", () =>
                 {
+                    var key = (string)place.Q<Button>(ButtonName).userData;
                     if (!Folded.Remove(key)) Folded.Add(key);
                     Changed?.Invoke();
                 });
@@ -67,8 +69,9 @@ namespace TimberbornBetterStatistics
                 }
                 place.Insert(0, button);
             }
+            button.userData = groupKey;
             button.style.display = DisplayStyle.Flex;
-            bool folded = Folded.Contains(key);
+            bool folded = Folded.Contains(groupKey);
             button.text = folded ? "+" : "-";
             return folded;
         }
